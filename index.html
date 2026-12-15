@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141315">
+<meta name="description" content="Дом 01 в AFTER THE SIGNAL. Сравните две версии обстановки на 42 ракурсах из Unity.">
+<title>AFTER THE SIGNAL · Дом 01 · До и после</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#eab67c;--pale:#f1e4d3;--dim:#b3a79d;--line:#463c36}
+body{margin:0 auto;width:min(1240px,94%);background:#141315;color:var(--pale);font:16px/1.5 system-ui,-apple-system,sans-serif;padding:max(24px,env(safe-area-inset-top)) env(safe-area-inset-right) max(40px,env(safe-area-inset-bottom)) env(safe-area-inset-left)}
+header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{color:var(--gold);letter-spacing:.16em;font-size:12px;font-weight:650;border-bottom:1px solid var(--line);padding-bottom:15px}
+small{font-variant-numeric:tabular-nums;color:var(--dim);font-size:14px}
+h1,h2{font-weight:500;line-height:1.2;letter-spacing:-.025em}
+h1{font-size:clamp(23px,3vw,36px);margin:22px 0}
+h2{font-size:22px;margin:0 0 16px}
+nav{margin-bottom:14px;justify-content:start}
+button,select{cursor:pointer;background:#222023;color:inherit;border:1px solid #554b41;border-radius:7px;padding:0 14px;font:inherit;min-height:46px;touch-action:manipulation}
+button{font-size:21px;min-width:48px}
+button:active,select:focus{border-color:var(--gold)}
+select{min-width:0;width:260px}
+small{margin-left:auto}
+figure{position:relative;isolation:isolate;margin:0;aspect-ratio:16/9;background:#211e20;overflow:hidden;border-radius:6px;user-select:none;-webkit-user-select:none}
+img{width:100%;display:block;aspect-ratio:16/9}
+figure>*{position:absolute}
+figure img{height:100%;inset:0;pointer-events:none}
+#cut{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+i{top:0;left:var(--x);height:100%;width:2px;background:#ffe4b9;box-shadow:0 0 5px #000;pointer-events:none}
+i:after{position:absolute;content:'↔';left:-17px;top:calc(50% - 18px);font:23px/36px system-ui;color:#191721;background:#ffe4b9;border-radius:100%;width:36px;text-align:center;box-shadow:0 1px 5px #16131377}
+span{top:12px;background:#17171bce;border-radius:4px;padding:.3em .75em;left:12px;font-size:14px}
+span+span{left:auto;right:12px}
+input{inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y pinch-zoom}
+figure:focus-within{outline:1px solid var(--gold)}
+footer{font-size:14px;color:var(--dim);margin:4px 0 24px}
+footer a{display:flex;min-height:44px;align-items:center}
+a{color:#accfd0;text-decoration:none}
+a:hover{text-decoration:underline}
+p{margin:0;text-align:center}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));gap:22px 18px}
+section img{margin-bottom:8px;border-radius:5px}
+section a{color:var(--pale)}
+@media(max-width:680px){
+ body{padding-top:max(16px,env(safe-area-inset-top))}
+ header{font-size:11px;padding-bottom:12px}
+ h1{margin:17px 0}
+ nav{gap:7px;display:grid;grid-template-columns:46px minmax(0,1fr) 46px;position:relative}
+ select{width:100%;padding:0 8px}
+ button{min-width:0;padding:0}
+ small{position:absolute;right:0;top:-41px;font-size:13px}
+ footer{flex-wrap:wrap;gap:0 8px;margin:9px 0 18px}
+ p{width:100%;order:-1;font-size:13px}
+ span{font-size:12px;top:8px;left:8px}
+ span+span{right:8px}
+}
+@media(max-width:350px){h1{font-size:20px}small{top:-39px}footer{font-size:13px}}
+@media(orientation:landscape) and (max-height:530px){figure{max-width:164vh;margin:auto}}
+</style>
+</head>
+<body>
+<header>AFTER THE SIGNAL <b>2149 &nbsp; / &nbsp; ДОМ 01</b></header>
+<main>
+<h1>Сравнение моделей</h1>
+<nav aria-label="Выбор ракурса">
+ <button id="prev" aria-label="Предыдущий кадр">←</button>
+ <select id="view" aria-label="Ракурс"></select>
+ <button id="next" aria-label="Следующий кадр">→</button>
+ <small id="number" aria-live="polite"></small>
+</nav>
+<figure id="frame" style="--x:38%">
+ <img id="current" alt="Новая версия">
+ <img id="cut" alt="Прежняя версия">
+ <span>Было</span><span>Сейчас</span><i aria-hidden="true"></i>
+ <input id="drag" type="range" min="0" max="100" step=".1" value="38" aria-label="Доля прежнего кадра">
+</figure>
+<footer>
+ <a id="old" target="_blank" rel="noopener">Прежний кадр ↗</a>
+ <p>Потяните разделитель, чтобы сравнить кадры.</p>
+ <a id="fresh" target="_blank" rel="noopener">Новый кадр ↗</a>
+</footer>
+<h2>Детали новой версии</h2>
+<section id="details" aria-label="Крупные планы"></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const view = $('view'), drag = $('drag'), frame = $('frame');
+const rooms = ['Гостиная','Спальня','Гостевая','Душевая','Санузел','Прихожая','Гардеробная','Кухня','Кладовая','Чердак'];
+['Living','Owner','Guest','Shower','WC','Entry','Closet','Kitchen','Pantry','Loft'].forEach((room,i)=>{
+  for(let k=1;k<=4;k++){
+    const name=String(i+1).padStart(2,'0')+'_'+room+'_'+k;
+    view.add(new Option(rooms[i]+'  /  '+k,name));
+  }
+});
+view.add(new Option('Входная дверь','Arrival'));
+view.add(new Option('Фасад','Outside'));
+function show(index){
+  view.selectedIndex=(index+view.length)%view.length;
+  const file=view.value+'.jpg';
+  $('current').src=$('fresh').href=file;
+  $('cut').src=$('old').href='Before/'+file;
+  $('number').textContent=(view.selectedIndex+1)+' из '+view.length;
+  const title=view.options[view.selectedIndex].text;
+  $('cut').alt=title+' — было';
+  $('current').alt=title+' — сейчас';
+  if(location.hash!=='#'+view.value) history.replaceState(null,'','#'+view.value);
+}
+function fromLink(){
+  const index=Array.from(view.options).findIndex(o=>o.value===location.hash.slice(1));
+  show(index<0?1:index);
+}
+$('prev').onclick=()=>show(view.selectedIndex-1);
+$('next').onclick=()=>show(view.selectedIndex+1);
+view.onchange=()=>show(view.selectedIndex);
+window.addEventListener('hashchange',fromLink);
+fromLink();
+drag.oninput=()=>frame.style.setProperty('--x',drag.value+'%');
+function position(e){
+  const bounds=frame.getBoundingClientRect();
+  drag.value=(e.clientX-bounds.left)*100/bounds.width;
+  drag.oninput();
+}
+drag.onpointerdown=e=>{
+  if(!e.isPrimary || e.button!==0) return;
+  e.preventDefault();
+  drag.setPointerCapture(e.pointerId);
+  position(e);
+};
+drag.onpointermove=e=>{
+  if(e.isPrimary && drag.hasPointerCapture(e.pointerId)) position(e);
+};
+for(const [file,title] of Object.entries({Lounge:'Гостиная',Sitting:'Обивка и кант',Room:'Спальня',Prep:'Рабочая поверхность кухни',Cabin:'Душевая',Front:'Крыльцо'})){
+  const link=document.createElement('a'),pic=new Image();
+  pic.loading='lazy';
+  link.href=pic.src=file+'.jpg';
+  pic.alt=title;
+  link.append(pic,title);
+  $('details').append(link);
+}
+</script>
+</body>
+</html>
